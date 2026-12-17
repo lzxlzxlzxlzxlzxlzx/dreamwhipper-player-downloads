@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dreamwhipper · 游戏厅</title>
+<style>
+*{box-sizing:border-box}body{background:#10141b;color:#eff4fa;font:16px system-ui;margin:auto;width:min(92%,930px);padding:7vh 0}header{color:#b3f6c2;letter-spacing:.18em;font-weight:bold}h1{font-size:clamp(32px,6vw,56px);margin:24px 0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}a{color:inherit;text-decoration:none;background:#1e2531;padding:26px;border-radius:20px;border:1px solid #ffffff14;display:grid;gap:15px}a:hover,a:focus{border-color:var(--c);transform:translateY(-2px)}b{font-size:24px}small,footer{color:#adbbcd}em{color:var(--c);font:600 15px system-ui}svg{width:100%;height:92px;color:var(--c);background:linear-gradient(110deg,#10141b55,transparent);border-radius:12px}footer{margin-top:28px;font-size:14px}
+</style>
+<header>DREAMWHIPPER</header><h1>选择游戏</h1><main>正在读取游戏目录…</main><footer>点击游戏直接游玩 · 使用浏览器返回键回到大厅</footer>
+<script>
+const main=document.querySelector('main'),art={
+'game-world-war-strategy':['#fac581','M18 78V14M18 16Q40 2 62 16T106 16V56Q84 70 62 56T18 56'],
+'game-arrow-escape':['#a6e9c0','M12 74V14H78V42H38V74H114M98 58L114 74L98 90'],
+'arena-roguelike':['#f6999d','M12 10L30 14L108 88M78 84L102 60M110 10L90 14L12 88M18 60L42 84'],
+'game-hex-pipe':['#91ceff','M8 50H118L92 76H34ZM62 50V6L98 38H64M12 88Q26 80 40 88T68 88T96 88']};
+fetch('catalog.json').then(r=>r.json()).then(data=>{main.replaceChildren();for(const g of data.games){
+const a=document.createElement('a'),[c,p]=art[g.slug]||art['game-arrow-escape'];a.style.setProperty('--c',c);
+a.href='games/'+g.slug+'/'+g.build.entry+'?v='+g.build.sha256.slice(0,12);
+a.innerHTML='<svg viewBox="0 0 130 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="'+p+'"/></svg><b></b><small></small><em>开始游戏 ↗</em>';
+a.querySelector('b').textContent=g.name;a.querySelector('small').textContent='版本 '+g.build.game_version+' · Build '+g.build.studio_build_number;main.append(a)}}).catch(()=>main.textContent='目录加载失败，请刷新重试。')
+</script></html>

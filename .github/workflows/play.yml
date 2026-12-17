@@ -1,0 +1,40 @@
+name: Publish game lobby
+on:
+  push:
+    branches: [main]
+    paths: [build.py, lobby.html, .github/workflows/play.yml]
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: build
+        env:
+          SITE: https://lzxlzxlzxlzxlzxlzx.github.io/dreamwhipper-player-downloads/
+        run: python build.py ${{ github.event_name == 'schedule' && '--check' || '' }}
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.build.outputs.deploy == 'yes'
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deploy
+        if: steps.build.outputs.deploy == 'yes'

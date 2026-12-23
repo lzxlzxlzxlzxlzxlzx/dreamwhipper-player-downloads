@@ -53,6 +53,7 @@ if __name__=='__main__':
                 a,b=g['build'],current[g['slug']]
                 if b['studio_build_number']<=a['studio_build_number'] and b['sha256']!=a['sha256']: raise ValueError('Conflicting release')
     out.mkdir()
+    shutil.copytree('icons',out/'icons')
     with ThreadPoolExecutor(4) as pool: list(pool.map(package,games))
     if read()[0]!=data: raise ValueError('Catalog changed during build')
     (out/'catalog.json').write_bytes(data)

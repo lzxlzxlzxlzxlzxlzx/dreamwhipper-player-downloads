@@ -18,6 +18,27 @@ def fetch(name):
             time.sleep(3)
 def digest(p):
     with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+def update_arena_loader(dest, entry):
+    # Keep the release's drawing code. Retire this override automatically
+    # when upstream replaces the legacy four-second loader.
+    terrain = dest / 'terrain.mjs'
+    if not terrain.exists():
+        return
+    code = terrain.read_text(encoding='utf-8')
+    old = next((line for line in code.splitlines() if line.startswith('export function loadTerrain(')), '')
+    if hashlib.sha256(old.encode()).hexdigest() != '7148157667486a5374324924328444be2870816c49b6a7e9b5d6caba5d112a72':
+        print('Using upstream arena terrain loader')
+        return
+    loader = Path('arena-terrain.mjs')
+    terrain.write_text(code.replace(old, loader.read_text(encoding='utf-8').rstrip()), encoding='utf-8')
+    # Version both links so cached modules cannot keep the old loader alive.
+    for parent, child in [(dest / 'play.mjs', terrain), (dest / entry, dest / 'play.mjs')]:
+        source = parent.read_text(encoding='utf-8')
+        if source.count(child.name) != 1:
+            raise ValueError(f'Unexpected arena import in {parent}')
+        version = digest(child)[:12]
+        parent.write_text(source.replace(child.name, f'{child.name}?v={version}'), encoding='utf-8')
+
 def package(g):
     slug=g['slug']
     build=g['build']
@@ -34,6 +55,8 @@ def package(g):
         z.extractall(dest)
     entry=build['entry']
     if not re.fullmatch(r'[\w/-]+\.html',entry) or not (dest/entry).is_file(): raise ValueError(entry)
+    if slug == 'arena-roguelike':
+        update_arena_loader(dest, entry)
     print(slug,build['studio_build_number'],p.stat().st_size,flush=True)
 def read():
     data=fetch(catalog).read_bytes()

@@ -2,7 +2,7 @@ name: Publish game lobby
 on:
   push:
     branches: [main]
-    paths: [build.py, lobby.html, icons/**, .github/workflows/play.yml]
+    paths: [build.py, arena-terrain.mjs, lobby.html, icons/**, .github/workflows/play.yml]
   workflow_dispatch:
   schedule:
     - cron: '13,43 * * * *'
